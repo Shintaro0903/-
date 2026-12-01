@@ -631,6 +631,28 @@
   .fl-sp-code{font-size:9.5px;color:#cfcabd;}
   .fl-sp-qty{width:100px;height:48px;box-sizing:border-box;background:#F1ECE0;border-radius:5px;padding:4px 6px;font-size:8px;color:#555;position:relative;}
   .fl-sp-qty .u{position:absolute;right:7px;bottom:3px;font-size:12px;color:#222;}
+
+  .closed-panel.gacha-campaign{
+    max-width:980px;margin:28px auto;padding:30px 24px;text-align:center;
+    border:1px solid #d4b267;box-shadow:0 12px 36px rgba(62,39,35,.1);
+  }
+  .gacha-campaign h2{font-size:clamp(24px,4vw,32px);line-height:1.6;margin:0 0 14px;}
+  .gacha-campaign h2 span{color:#a52320;}
+  .gacha-campaign p{font-size:16px;line-height:1.9;white-space:normal;}
+  .campaign-button{display:flex;align-items:center;justify-content:center;max-width:460px;min-height:58px;margin:22px auto;padding:15px 18px;background:#9e2220;color:#fff;border-radius:10px;font-size:17px;font-weight:700;text-decoration:none;text-align:center;line-height:1.6;}
+  .campaign-button:hover{background:#7e1817;}
+  .campaign-button:focus-visible,.campaign-flyer:focus-visible{outline:3px solid #b08d57;outline-offset:4px;}
+  .campaign-flyers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:28px 0;}
+  .campaign-flyers figure{margin:0;min-width:0;}
+  .campaign-flyer{display:block;}
+  .campaign-flyer img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;}
+  .campaign-flyers figcaption{font-size:14px;color:var(--gray);margin-top:8px;}
+  .campaign-company{font-size:14px!important;margin-top:22px!important;color:var(--brown)!important;}
+  @media(max-width:640px){
+    .closed-panel.gacha-campaign{margin:20px 12px 32px;padding:24px 16px;}
+    .campaign-flyers{grid-template-columns:1fr;gap:24px;margin:24px -6px;}
+    .campaign-button{font-size:16px;}
+  }
 </style>
 </head>
 <body>
@@ -1187,8 +1209,37 @@ fetch("data.json?_=" + Date.now())
     if(data.closed){
       document.getElementById("issue-info").style.display = "none";
       const panel = document.getElementById("closed-panel");
-      const msg = data.closedMessage || "現在、今月の掲載商品を選定中です。次回の更新まで今しばらくお待ちください。";
-      document.getElementById("closed-message").textContent = msg;
+      const campaign = data.campaign;
+      if(campaign && campaign.type === "gacha-bag"){
+        const url = new URL(campaign.url);
+        if(url.protocol !== "https:") throw new Error("Invalid campaign URL");
+        const href = escapeHtml(url.href);
+        panel.classList.add("gacha-campaign");
+        panel.innerHTML = `
+          <h2>今回は<span>「ガチャ²袋」</span>のご案内です！</h2>
+          <p>どれが当たるかお楽しみ。<br>商品の詳細は下のチラシをご覧いただき、<br>お申し込みは専用フォームへお進みください。</p>
+          <a class="campaign-button" href="${href}">ガチャ²袋の詳細・お申し込み</a>
+          <div class="campaign-flyers">
+            <figure>
+              <a class="campaign-flyer" href="images/gacha-flyer-1.jpg" target="_blank" rel="noopener" aria-label="ガチャ²袋チラシ表面を拡大">
+                <img src="images/gacha-flyer-1.jpg" width="953" height="1348" alt="2027 福来る ウイスキーガチャ²袋。S・A・B・Cの4ランク、全ランク2本セットのご案内">
+              </a>
+              <figcaption>チラシ表面（タップで拡大）</figcaption>
+            </figure>
+            <figure>
+              <a class="campaign-flyer" href="images/gacha-flyer-2.jpg" target="_blank" rel="noopener" aria-label="ガチャ²袋チラシ裏面を拡大">
+                <img src="images/gacha-flyer-2.jpg" width="953" height="1348" alt="ガチャ²袋のランク別商品ラインアップ、注意事項、お申し込み締切のご案内" loading="lazy">
+              </a>
+              <figcaption>チラシ裏面（タップで拡大）</figcaption>
+            </figure>
+          </div>
+          <a class="campaign-button" href="${href}">ガチャ²袋の詳細・お申し込み</a>
+          <p class="campaign-company">株式会社オーリック</p>
+        `;
+      }else{
+        const msg = data.closedMessage || "現在、今月の掲載商品を選定中です。次回の更新まで今しばらくお待ちください。";
+        document.getElementById("closed-message").textContent = msg;
+      }
       panel.style.display = "block";
       return;
     }

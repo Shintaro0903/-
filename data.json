@@ -296,5 +296,9 @@
       "price": 15400,
       "img": "product24"
     }
-  ]
+  ],
+  "campaign": {
+    "type": "gacha-bag",
+    "url": "https://forms.cloud.microsoft/r/bpvxUdWx1t?origin=lprLink"
+  }
 }
